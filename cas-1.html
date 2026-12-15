@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cas 1 · La grille appliquée</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Outil de formation où l'on renseigne la grille Évaluer, décider, suivre pour un agent d'IA générative documentaire à l'hôpital. Chaque réponse alimente en direct une stratégie de déploiement : obligations, actions, pièces à demander, signaux d'alerte, indicateurs, points à instruire. La stratégie s'exporte en Markdown, texte, Excel, PDF et HTML.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#4a5560,#a9b3bd);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--yink:#101418;--red:light-dark(#b3261e,#ff8a80);--slate:light-dark(#33414f,#c5cfd8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{padding:28px 20px 20px;border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:17px;margin:18px 0 6px}
+.lead{color:var(--mute);max-width:70ch;margin:0}
+.ctx{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.ctx ul{margin:0;padding-left:1.1em}
+.warn{background:var(--y);color:var(--yink);padding:12px 14px;font-weight:600;border-radius:4px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 20px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp{flex:1}
+main{padding:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.steps button{flex:1}
+.steps button[aria-selected=true]{background:var(--y);color:var(--yink);border-color:var(--y)}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{font-weight:700;padding:0;font-size:16px}
+.help{color:var(--mute);font-size:14px;margin:2px 0 8px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+label.o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#101418}
+textarea{width:100%;min-height:90px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.guide{font-size:14px;color:var(--mute)}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+#out{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:var(--panel);position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+@media(max-width:900px){#out{position:static;max-height:none}}
+#out h2{font-size:24px}
+#out ul{padding-left:1.1em;margin:4px 0 10px}
+#out li{margin:4px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;border:1px solid var(--line);margin-right:6px;vertical-align:1px;white-space:nowrap}
+.t-al{background:var(--red);color:var(--bg);border-color:var(--red)}
+.t-ob{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ref{color:var(--mute);font-size:13px}
+.meter{display:flex;gap:4px;margin:8px 0 2px}
+.meter span{height:8px;flex:1;border-radius:4px;background:var(--line)}
+.meter span.on{background:var(--slate)}
+.alerts{border-left:5px solid var(--red);padding:6px 0 6px 12px;margin:10px 0}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:min(680px,94vw);padding:20px}
+dialog::backdrop{background:#0008}
+dialog textarea{min-height:220px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+footer{border-top:1px solid var(--line);padding:18px 20px;color:var(--mute);font-size:14px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1 id="title">Cas 1 · La grille appliquée</h1>
+<p class="lead" id="subtitle"></p>
+<div class="ctx">
+<div><h3>Le cas</h3><ul id="context"></ul></div>
+<div><h3>Consigne</h3><p class="help" id="consigne" style="margin-top:0"></p><p class="warn" id="attention"></p></div>
+</div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+<strong>Exporter</strong>
+<button data-x="md">Markdown</button><button data-x="txt">Texte</button><button data-x="xlsx">Excel</button><button data-x="pdf">PDF</button><button data-x="html">HTML</button>
+<span class="sp"></span>
+<button id="demo" hidden></button><button id="reset">Effacer</button>
+</div></div>
+
+<main><div class="wrap grid">
+<section aria-label="Grille à renseigner">
+<div class="steps" role="tablist" id="tabs"></div>
+<div id="form"></div>
+</section>
+<aside id="out" aria-live="polite"></aside>
+</div></main>
+
+<footer><div class="wrap">
+<p id="sources"></p>
+<p>Outil pédagogique : la stratégie est produite par des règles fixes, à partir de vos réponses, sans intelligence artificielle ni envoi de données. Rien ne quitte votre navigateur. Aucune cotation : la grille sert à instruire un dossier, pas à le noter.</p>
+<p><strong>Jean-Luc Stanislas, Consultant-formateur, expert en intelligence artificielle générative, 12/2026</strong></p>
+</div></footer>
+
+<dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgP" class="help"></p><textarea id="dlgX" readonly></textarea>
+<div class="row"><button id="dlgCopy">Copier</button><button id="dlgOk" class="pri">Fermer</button></div></dialog>
+<dialog id="ask"><h2 id="askH"></h2><p class="help" id="askP"></p>
+<div class="row"><button id="askNo">Annuler</button><button id="askYes" class="pri">Charger le repère</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= Case data (reusable: copy this object for cases 2 to 4) ================= */
+const REFS={
+ rgpd9:{l:"RGPD, art. 9 (données de santé)",u:"https://eur-lex.europa.eu/eli/reg/2016/679/oj"},
+ rgpd13:{l:"RGPD, art. 13 et 14 (information des personnes)",u:"https://eur-lex.europa.eu/eli/reg/2016/679/oj"},
+ rgpd28:{l:"RGPD, art. 28 (sous-traitant)",u:"https://eur-lex.europa.eu/eli/reg/2016/679/oj"},
+ rgpd35:{l:"RGPD, art. 35 (analyse d'impact, AIPD)",u:"https://eur-lex.europa.eu/eli/reg/2016/679/oj"},
+ hds:{l:"Code de la santé publique, art. L. 1111-8 (hébergement de données de santé, HDS)",u:"https://esante.gouv.fr/produits-services/hds"},
+ ria4:{l:"Règlement européen sur l'IA (RIA), art. 4 (maîtrise de l'IA)",u:"https://eur-lex.europa.eu/eli/reg/2024/1689/oj"},
+ ria26:{l:"RIA, art. 26 (obligations des déployeurs de systèmes à haut risque)",u:"https://eur-lex.europa.eu/eli/reg/2024/1689/oj"},
+ ria3:{l:"RIA, annexe III (IA de gestion des travailleurs : haut risque)",u:"https://eur-lex.europa.eu/eli/reg/2024/1689/oj"},
+ mdr:{l:"Règlement (UE) 2017/745 relatif aux dispositifs médicaux",u:"https://eur-lex.europa.eu/eli/reg/2017/745/oj"},
+ has:{l:"Guide HAS-CNIL « IA en contexte de soins : accompagner le bon usage », novembre 2026",u:"https://www.has-sante.fr/upload/docs/application/pdf/2026-11/dir2/ia_contexte_soins_has_cnil_guide.pdf"},
+ cse:{l:"Compétence du comité social d'établissement (CSE) sur l'introduction de nouvelles technologies",u:""}
+};
+/* item kinds: ob = obligation légale, ac = action, pi = pièce à demander, in = indicateur, al = signal d'alerte */
+const CASE={
+ id:"cas1",
+ kinds:{ob:"Obligation",ac:"Action",pi:"Pièce à demander",in:"Indicateur",al:"Alerte"},
+ groupBy:"step",
+ docTitle:"Stratégie de déploiement · Un agent d'IA générative documentaire au CHU de Montpellier",
+ synTitle:"Positionnement de l'outil",
+ syn:[["Usages","besoin"],["Nature de l'outil","nature"],["Données","donnees"],["Hébergement","hebergement"],["Niveau de preuve","preuve"],["Instances","instances"]],
+ title:"Cas 1 · La grille appliquée",
+ subtitle:"Pilotage de projets · Un agent d'IA générative documentaire au CHU de Montpellier",
+ consigne:"Travail individuel, 10 minutes, puis retour oral. Renseignez les trois étapes : la stratégie se construit à droite au fil de vos réponses. Exportez-la ensuite au format de votre choix.",
+ attention:"Point d'attention : aucune évaluation indépendante de l'outil n'est publiée à ce jour.",
+ context:[
+  "Assistant d'IA générative pour environ 16 000 professionnels : rédaction de courriers, synthèse de consultations, reformulation en langage clair, tri d'environ 27 000 courriers par an",
+  "Relié au dossier patient, dictée vocale ; en production après plusieurs mois de tests",
+  "Modèles ouverts hébergés localement, après un premier essai sur un cloud américain abandonné pour des raisons de souveraineté",
+  "Porté par une direction de la stratégie IA et données ; le médecin reste le dernier décideur"
+ ],
+ sources:[
+  {l:"FHF, Masterclass IA n° 4, 4 février 2026",u:"https://emploi.fhf.fr/sites/default/files/2026-02/Masterclass%20IA%20-%20Session%204.pdf"},
+  {l:"Acteurs publics, 1er avril 2026 (presse)",u:"https://acteurspublics.fr/articles/le-chu-de-montpellier-developpe-un-agent-ia-pour-soulager-les-soignants/"},
+  {l:"CHU de Montpellier, programme Alliance Santé IA",u:"https://www.chu-montpellier.fr/fr/alliance-sante-ia"}
+ ],
+ steps:[
+ {id:"evaluer",label:"Évaluer",guide:"Guide HAS-CNIL, fiches 1, 2 et 6",q:[
+  {id:"besoin",t:"check",l:"Quels usages l'outil couvre-t-il ?",h:"Le besoin précède l'outil : chaque usage appelle ses propres garanties.",o:[
+   {v:"courriers",l:"Rédaction de courriers",i:[["ac","Définir les modèles de courriers autorisés et le signataire responsable de chaque type"]]},
+   {v:"synthese",l:"Synthèse de consultations",i:[["ac","Exiger la relecture médicale de chaque synthèse avant son intégration au dossier patient"],["al","La synthèse touche au contenu médical : une omission ou une invention peut se propager dans le dossier"]]},
+   {v:"clair",l:"Reformulation en langage clair pour le patient",i:[["ac","Faire relire un échantillon de reformulations par la commission des usagers"]]},
+   {v:"tri",l:"Tri et orientation des courriers entrants",i:[["ac","Garder une file de contrôle humain pour les courriers urgents ou ambigus"],["in","Taux d'erreurs d'orientation mesuré sur un échantillon mensuel"]]},
+   {v:"dictee",l:"Dictée vocale et transcription",i:[["ac","Fixer la durée de conservation des enregistrements audio et leur suppression après transcription"]]}
+  ]},
+  {id:"nature",t:"radio",l:"Quelle nature d'outil ?",h:"La qualification fixe le cadre réglementaire.",o:[
+   {v:"sia",l:"Système d'IA générative à usage documentaire et administratif, sans finalité médicale",i:[["ac","Qualifier formellement l'outil comme système d'IA hors dispositif médical, décision tracée au dossier projet"],["ac","Vérifier que la finalité reste non médicale : une dérive vers l'aide au diagnostic ferait basculer l'outil dans la réglementation des dispositifs médicaux","mdr"]]},
+   {v:"dm",l:"Outil revendiquant une finalité médicale (aide au diagnostic ou à la décision)",i:[["ob","Exiger le marquage CE et la classe du dispositif médical","mdr"],["pi","Déclaration de conformité UE, notice d'utilisation, classe de risque, enregistrement EUDAMED"],["al","Un dispositif médical intégrant de l'IA relève du haut risque : supervision humaine nommée et conservation des journaux","ria26"]]},
+   {v:"nsp",l:"Pas encore qualifié",i:[["al","Outil non qualifié : aucune décision de déploiement possible tant que la nature de l'outil n'est pas établie"]]}
+  ]},
+  {id:"donnees",t:"check",l:"Quelles données sont traitées ?",o:[
+   {v:"sante",l:"Données de santé identifiantes (dossier patient)",i:[["ob","Réaliser l'analyse d'impact (AIPD) avant la mise en œuvre","rgpd35"],["ob","Établir la base légale du traitement de données de santé","rgpd9"],["ob","Informer les patients de l'usage d'une IA dans la production des documents qui les concernent","rgpd13"],["pi","Registre des traitements mis à jour et avis du délégué à la protection des données (DPO)"]]},
+   {v:"voix",l:"Enregistrements vocaux",i:[["ac","Intégrer les enregistrements vocaux au périmètre de l'AIPD","rgpd35"]]},
+   {v:"agents",l:"Données des agents (auteurs, signataires, volumes produits)",i:[["ac","Exclure tout usage de l'outil pour évaluer l'activité individuelle des agents","ria3"]]},
+   {v:"pseudo",l:"Données pseudonymisées uniquement",i:[["al","Un courrier médical reste presque toujours réidentifiable : vérifier la réalité de la pseudonymisation"]]}
+  ]},
+  {id:"hebergement",t:"radio",l:"Quel hébergement exiger ?",o:[
+   {v:"local",l:"Modèles ouverts installés sur les serveurs de l'établissement",i:[["ac","Dimensionner avec la direction des systèmes d'information (DSI) et le responsable de la sécurité (RSSI) : calcul, mises à jour des modèles, sécurité"],["pi","Plan de maintien en condition opérationnelle et de sécurité"]]},
+   {v:"hdsfr",l:"Cloud certifié HDS, opéré en France par un prestataire soumis au seul droit européen",i:[["ob","Recourir à un hébergeur certifié HDS","hds"],["pi","Certificat HDS en cours de validité, localisation des données, contrat de sous-traitance","rgpd28"]]},
+   {v:"hdsext",l:"Cloud certifié HDS d'un prestataire extra-européen",i:[["ob","Recourir à un hébergeur certifié HDS","hds"],["al","Exposition à des lois étrangères d'accès aux données : à documenter dans l'AIPD. C'est le motif d'abandon du premier essai au CHU de Montpellier","rgpd35"]]},
+   {v:"public",l:"Service grand public, comptes individuels",i:[["al","Incompatible avec des données de santé : usage à proscrire et à traiter comme un usage non autorisé (shadow AI)","hds"]]},
+   {v:"nsp",l:"Non tranché",i:[]}
+  ]},
+  {id:"preuve",t:"radio",l:"Quel niveau de preuve est disponible ?",o:[
+   {v:"interne",l:"Tests internes documentés (protocole, échantillon, résultats)",i:[["pi","Protocole et résultats des tests : exactitude, omissions, inventions, temps de relecture compris"]]},
+   {v:"fourn",l:"Démonstration ou chiffres du fournisseur uniquement",i:[["al","Chiffres déclaratifs du fournisseur : exiger un test sur les documents de l'établissement avant toute décision"]]},
+   {v:"rien",l:"Aucun élément",i:[["al","Aucune preuve disponible : prévoir une phase de test bornée avant la décision"]]}
+  ]}
+ ]},
+ {id:"decider",label:"Décider",guide:"Guide HAS-CNIL, fiches 1, 2 et 3",q:[
+  {id:"instances",t:"check",l:"Quelles instances valident ?",h:"Cochez toutes celles qui interviennent dans la décision.",o:[
+   {v:"directoire",l:"Directoire",i:[["ac","Décision de déploiement et budget arrêtés en directoire"]]},
+   {v:"cme",l:"Commission médicale d'établissement (CME)",i:[["ac","Avis de la CME sur l'usage de l'outil dans la production de documents médicaux"]]},
+   {v:"comite",l:"Comité ou direction IA et données",i:[["ac","Inscription de l'outil au registre des systèmes d'IA de l'établissement"]]},
+   {v:"dpo",l:"Délégué à la protection des données (DPO)",i:[["pi","Avis écrit du DPO sur l'AIPD","rgpd35"]]},
+   {v:"rssi",l:"Responsable de la sécurité des systèmes d'information (RSSI)",i:[["pi","Analyse de risques de sécurité et décision d'homologation"]]},
+   {v:"csirmt",l:"Commission des soins infirmiers, de rééducation et médico-techniques (CSIRMT)",i:[["ac","Avis de la CSIRMT si des secrétariats ou soignants paramédicaux utilisent l'outil"]]},
+   {v:"cdu",l:"Commission des usagers",i:[["ac","Présentation à la commission des usagers des documents adressés aux patients"]]}
+  ]},
+  {id:"dialogue",t:"radio",l:"Quelle place pour le dialogue social ?",o:[
+   {v:"consult",l:"Consultation du comité social d'établissement (CSE) avant déploiement",i:[["ac","Présenter au CSE : finalités, effets sur le travail des secrétariats, garanties (l'IA prépare, le professionnel valide)","cse"]]},
+   {v:"info",l:"Simple information du CSE",i:[["al","Une technologie qui modifie l'organisation du travail appelle une consultation : l'information seule expose à une contestation","cse"]]},
+   {v:"non",l:"Non prévu",i:[["al","Dialogue social absent : risque de rejet par les équipes et de contestation du déploiement","cse"]]}
+  ]},
+  {id:"charte",t:"radio",l:"Et la charte d'usage ?",o:[
+   {v:"existe",l:"Une charte d'usage de l'IA existe",i:[["ac","Vérifier qu'elle couvre l'IA générative : données autorisées, relecture obligatoire, signalement, outils interdits"]]},
+   {v:"arediger",l:"À rédiger avant le déploiement",i:[["ac","Rédiger la charte (données autorisées, relecture, signalement, outils interdits) et la présenter en CME et au CSE"]]},
+   {v:"aucune",l:"Aucune charte prévue",i:[["al","Sans charte, les usages personnels non maîtrisés prospèrent : 32 % des agents utilisent des outils d'IA personnels","has"]]}
+  ]},
+  {id:"contrat",t:"check",l:"Quelles clauses le contrat doit-il contenir ?",h:"Les clauses non cochées passent dans les points à instruire.",o:[
+   {v:"reuse",l:"Aucune réutilisation des données pour entraîner les modèles",i:[["pi","Clause d'interdiction de réutilisation des données de l'établissement","rgpd28"]]},
+   {v:"revers",l:"Localisation et réversibilité des données",i:[["pi","Clause de localisation et plan de réversibilité en fin de contrat"]]},
+   {v:"audit",l:"Accès aux journaux et droit d'audit",i:[["pi","Clause d'accès aux journaux d'utilisation et droit d'audit"]]},
+   {v:"maj",l:"Information préalable sur tout changement de modèle",i:[["pi","Engagement d'information avant tout changement de modèle ou de version"]]},
+   {v:"resp",l:"Répartition des responsabilités fournisseur et établissement",i:[["pi","Annexe de répartition des responsabilités entre fournisseur et établissement (déployeur)"]]}
+  ]},
+  {id:"conduite",t:"check",l:"Quel accompagnement des utilisateurs ?",o:[
+   {v:"formation",l:"Formation de tous les utilisateurs avant l'ouverture",i:[["ob","Assurer un niveau suffisant de maîtrise de l'IA aux utilisateurs","ria4"]]},
+   {v:"referent",l:"Un référent par métier",i:[["ac","Nommer un référent par métier, relais des retours terrain"]]},
+   {v:"pilote",l:"Pilote sur quelques services avant généralisation",i:[["ac","Borner le pilote : services, durée, critères de passage à l'échelle fixés à l'avance"]]},
+   {v:"patients",l:"Information des patients",i:[["ac","Rédiger une information patient sur l'usage de l'IA dans les documents","rgpd13"]]}
+  ]}
+ ]},
+ {id:"suivre",label:"Suivre",guide:"Guide HAS-CNIL, fiches 7, 8, 10 et 11",q:[
+  {id:"qualite",t:"check",l:"Comment vérifier la qualité des textes produits ?",o:[
+   {v:"relecture",l:"Relecture et validation systématiques par le signataire",i:[["ac","Validation obligatoire par le signataire avant tout envoi ou versement au dossier"]]},
+   {v:"echant",l:"Contrôle par échantillonnage régulier",i:[["ac","Contrôle mensuel d'un échantillon de documents par un binôme médecin et secrétariat"]]},
+   {v:"defauts",l:"Grille de défauts (erreurs, omissions, inventions, ton)",i:[["in","Répartition des défauts relevés par type"]]},
+   {v:"temps",l:"Mesure avant et après du temps de rédaction",i:[["in","Temps de rédaction et de relecture, mesuré avant le déploiement puis à 3 et 6 mois"]]}
+  ]},
+  {id:"signal",t:"radio",l:"Qui signale une erreur, et par quel circuit ?",o:[
+   {v:"bouton",l:"Tout utilisateur, par un signalement intégré à l'outil",i:[["ac","Prévoir un signalement en un clic, traité par le référent et remonté au comité IA"]]},
+   {v:"ei",l:"Circuit des événements indésirables de l'établissement",i:[["ac","Ajouter une catégorie « IA » au circuit des événements indésirables"]]},
+   {v:"referent",l:"Le référent IA du service, à l'oral",i:[["al","Signalement oral sans trace : les erreurs récurrentes ne seront pas visibles"]]},
+   {v:"aucun",l:"Aucun circuit défini",i:[["al","Aucun circuit de signalement : les erreurs de l'outil resteront invisibles"]]}
+  ]},
+  {id:"indic",t:"check",l:"Quels indicateurs suivre ?",o:[
+   {v:"corrige",l:"Part des textes corrigés avant validation",i:[["in","Part des textes modifiés par le signataire avant validation"]]},
+   {v:"signal",l:"Nombre de signalements et délai de traitement",i:[["in","Nombre de signalements par mois et délai de traitement"]]},
+   {v:"delai",l:"Délai d'envoi des courriers",i:[["in","Délai entre la consultation et l'envoi du courrier"]]},
+   {v:"satisf",l:"Satisfaction des utilisateurs",i:[["in","Satisfaction des utilisateurs, mesurée à 3 et 6 mois"]]},
+   {v:"cout",l:"Coût complet (licences, calcul, maintenance)",i:[["in","Coût complet annuel rapporté au volume de documents produits"]]}
+  ]},
+  {id:"sortie",t:"radio",l:"Comment sortir de l'outil si nécessaire ?",o:[
+   {v:"oui",l:"Critères d'arrêt et plan de sortie définis",i:[["ac","Formaliser les critères d'arrêt (qualité, sécurité, coût) et le retour au mode sans IA"]]},
+   {v:"non",l:"Rien n'est prévu",i:[["al","Aucun plan de sortie : dépendance au fournisseur et continuité de service non garanties"]]}
+  ]},
+  {id:"evaluation",t:"radio",l:"Quelle évaluation des effets ?",o:[
+   {v:"tiers",l:"Évaluation par un tiers indépendant, publiée",i:[["ac","Confier l'évaluation à une équipe indépendante et en publier les résultats"]]},
+   {v:"interne",l:"Évaluation interne",i:[["ac","Publier la méthode et les résultats de l'évaluation interne, y compris les résultats défavorables"]]},
+   {v:"aucune",l:"Aucune évaluation prévue",i:[["al","Aucune évaluation indépendante publiée à ce jour : les bénéfices annoncés restent déclaratifs"]]}
+  ]}
+ ]}
+ ],
+ /* cross rules: return [kind, text, ref, step] */
+ rules(a){
+  const r=[],has=(q,v)=>(a[q]||[]).includes(v);
+  if((a.donnees||[]).length&&has("donnees","sante")&&has("hebergement","public"))r.push(["al","Données de santé et service grand public : combinaison à exclure sans délai","hds","evaluer"]);
+  if((a.instances||[]).length&&!has("instances","cme")&&!has("instances","comite"))r.push(["al","Ni la CME ni une gouvernance IA ne valident : aucun porteur médical ni pilote identifié",null,"decider"]);
+  if((a.instances||[]).length&&has("donnees","sante")&&!has("instances","dpo"))r.push(["al","Données de santé traitées : l'avis du DPO n'apparaît pas dans la grille","rgpd35","decider"]);
+  if((a.conduite||[]).length&&!has("conduite","formation"))r.push(["al","Formation des utilisateurs absente de la grille : c'est une obligation du déployeur","ria4","decider"]);
+  if((a.qualite||[]).length&&!has("qualite","relecture"))r.push(["al","Sans validation par le signataire, le professionnel signe un texte qu'il n'a pas vérifié : risque de biais d'automatisation",null,"suivre"]);
+  if(has("nature","dm")&&!has("qualite","relecture"))r.push(["al","Dispositif médical sans supervision humaine nommée","ria26","suivre"]);
+  if((a.indic||[]).length&&!(a.qualite||[]).includes("temps")&&!has("indic","delai"))r.push(["ac","Ajouter au moins un indicateur de gain de temps, faute de quoi le bénéfice ne pourra pas être démontré",null,"suivre"]);
+  return r;
+ },
+ /* public facts for the debriefing reference (unknown = left blank on purpose) */
+ demo:{label:"Repère CHU de Montpellier",help:"Vos réponses actuelles seront remplacées par ce que les sources publiques documentent. Les questions laissées vides correspondent à ce qui n'est pas documenté publiquement : c'est aussi un résultat.",besoin:["courriers","synthese","clair","tri","dictee"],nature:["sia"],donnees:["sante","voix"],hebergement:["local"],preuve:["interne"],instances:["comite","cme"],dialogue:["consult"],charte:["existe"],conduite:["referent","pilote"],qualite:["relecture"],
+  notes:{evaluer:"Repère public : premier essai sur un cloud américain abandonné pour des raisons de souveraineté ; essai randomisé aux urgences pédiatriques (comptes rendus générés par IA, 120 familles, avis du comité d'éthique, 2025).",decider:"Repère public : charte IA présentée au CSE du 26/05/2026 ; dialogue social mensuel avec le CSE et la CME ; plus de 200 professionnels testeurs dans une quinzaine de services ; infrastructure hébergée en France, certifiée HDS.",suivre:"Repère public : registre des systèmes d'IA, charte des usages, procédures de supervision, un référent par métier ; le médecin reste le dernier décideur. Aucune évaluation indépendante publiée à ce jour."}}
+};
+
+
+/* ================= State ================= */
+const KEY="grille-"+CASE.id+"-v1";
+let A={},N={},cur=0;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){A=s.a||{};N=s.n||{};cur=s.c||0}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({a:A,n:N,c:cur}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+/* ================= Header ================= */
+$("title").textContent=CASE.title;$("subtitle").textContent=CASE.subtitle;$("consigne").textContent=CASE.consigne;$("attention").textContent=CASE.attention;
+$("context").innerHTML=CASE.context.map(c=>`<li>${esc(c)}</li>`).join("");
+$("sources").innerHTML="Sources du cas : "+CASE.sources.map(s=>`<a href="${esc(s.u)}">${esc(s.l)}</a>`).join(" · ")+` · Cadre : <a href="${REFS.has.u}">${esc(REFS.has.l)}</a>`;
+
+/* ================= Form ================= */
+function renderTabs(){
+ $("tabs").innerHTML=CASE.steps.map((s,i)=>`<button role="tab" aria-selected="${i===cur}" data-i="${i}">${i+1}. ${esc(s.label)}</button>`).join("");
+}
+function renderForm(){
+ const s=CASE.steps[cur];
+ $("form").innerHTML=`<h2>${esc(s.label)}</h2><p class="guide">${esc(s.guide)}</p>`+s.q.map(q=>`<fieldset><legend>${esc(q.l)}</legend>${q.h?`<p class="help">${esc(q.h)}</p>`:""}${q.o.map(o=>`<label class="o"><input type="${q.t==="check"?"checkbox":"radio"}" name="${q.id}" value="${o.v}" ${(A[q.id]||[]).includes(o.v)?"checked":""}><span>${esc(o.l)}</span></label>`).join("")}</fieldset>`).join("")
+ +`<fieldset><legend>Vos remarques sur l'étape « ${esc(s.label)} »</legend><textarea id="note" placeholder="Hypothèses, questions à poser, éléments propres à l'établissement accompagné">${esc(N[s.id]||"")}</textarea></fieldset>`
+ +`<div class="nav2"><button id="prev" ${cur===0?"disabled":""}>Étape précédente</button><button id="next" class="pri" ${cur===CASE.steps.length-1?"disabled":""}>Étape suivante</button></div>`;
+}
+document.addEventListener("change",e=>{
+ const t=e.target;if(!t.name)return;
+ A[t.name]=[...document.querySelectorAll(`input[name="${t.name}"]:checked`)].map(x=>x.value);
+ persist();renderOut();
+});
+document.addEventListener("input",e=>{if(e.target.id==="note"){N[CASE.steps[cur].id]=e.target.value;persist();renderOut()}});
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.i!==undefined){cur=+t.dataset.i;go()}
+ else if(t.id==="prev"){cur--;go()}
+ else if(t.id==="next"){cur++;go()}
+ else if(t.dataset.x)exportAs(t.dataset.x);
+});
+function go(){persist();renderTabs();renderForm();window.scrollTo({top:$("tabs").getBoundingClientRect().top+scrollY-80})}
+
+/* ================= Strategy model ================= */
+function build(){
+ const now=new Date(),d=now.toLocaleDateString("fr-FR");
+ const steps=[],legal=new Map(),gaps=[],alerts=[];
+ const syn=[];
+ CASE.steps.forEach(s=>{
+  const items=[];
+  s.q.forEach(q=>{
+   const sel=A[q.id]||[];
+   if(!sel.length||sel.includes("nsp")){gaps.push(`${s.label} : ${q.l}`);}
+   q.o.filter(o=>sel.includes(o.v)).forEach(o=>o.i.forEach(([k,t,ref])=>{
+    const it={k,t,ref,step:s.label};
+    if(k==="al")alerts.push(it);else items.push(it);
+    if(ref)legal.set(ref,REFS[ref]);
+   }));
+   if(q.id==="contrat"&&sel.length){q.o.filter(o=>!sel.includes(o.v)).forEach(o=>gaps.push(`${s.label} : clause non prévue, « ${o.l} »`))}
+  });
+  steps.push({id:s.id,label:s.label,guide:s.guide,items,note:(N[s.id]||"").trim()});
+ });
+ CASE.rules(A).forEach(([k,t,ref,sid])=>{
+  const st=steps.find(x=>x.id===sid);const it={k,t,ref,step:st.label};
+  if(k==="al")alerts.push(it);else st.items.push(it);
+  if(ref)legal.set(ref,REFS[ref]);
+ });
+ if(CASE.groupBy==="kind"){const all=steps.flatMap(s=>s.items.map(it=>({...it})));const notes=steps.filter(s=>s.note).map(s=>s.label+" : "+s.note).join(" | ");steps.length=0;CASE.groups.forEach(g=>steps.push({id:g.k,label:g.label,guide:g.sub,items:all.filter(it=>it.k===g.k),note:""}));if(notes)steps.push({id:"notes",label:"Remarques",guide:"Vos remarques, étape par étape",items:[],note:notes});}
+ const lab=(qid)=>{for(const s of CASE.steps)for(const q of s.q)if(q.id===qid)return q.o.filter(o=>(A[qid]||[]).includes(o.v)).map(o=>o.l);return[]};
+ const add=(k,qid)=>{const v=lab(qid);syn.push([k,v.length?v.join(" ; "):"non renseigné"])};
+ CASE.syn.forEach(([k,q])=>add(k,q));
+ const answered=CASE.steps.reduce((n,s)=>n+s.q.filter(q=>(A[q.id]||[]).length).length,0),total=CASE.steps.reduce((n,s)=>n+s.q.length,0);
+ legal.set("has",REFS.has);
+ return {title:CASE.docTitle,synTitle:CASE.synTitle,case:CASE.title,date:d,syn,alerts,steps,legal:[...legal.values()],gaps,answered,total,attention:CASE.attention,sources:CASE.sources,
+  sign:"Jean-Luc Stanislas, Consultant-formateur, expert en intelligence artificielle générative, 12/2026"};
+}
+const KIND=CASE.kinds,ORDER=Object.keys(KIND);
+const sortIt=a=>[...a].sort((x,y)=>ORDER.indexOf(x.k)-ORDER.indexOf(y.k));
+const refTxt=r=>r?REFS[r].l:"";
+
+/* ================= Live render ================= */
+function renderOut(){
+ const m=build();
+ const li=it=>`<li><span class="tag t-${it.k}">${KIND[it.k]}</span>${esc(it.t)}${it.ref?` <span class="ref">(${esc(refTxt(it.ref))})</span>`:""}</li>`;
+ $("out").innerHTML=`<h2>Votre stratégie</h2><p class="help">${m.answered} questions renseignées sur ${m.total} · mise à jour à chaque réponse</p>
+ <div class="meter">${Array.from({length:m.total},(_,i)=>`<span class="${i<m.answered?"on":""}"></span>`).join("")}</div>
+ ${m.answered===0?`<p>Commencez par l'étape « Évaluer » : chaque case cochée ajoute ici les obligations, actions, pièces à demander et indicateurs correspondants.</p>`:""}
+ <h3>${esc(m.synTitle)}</h3><ul>${m.syn.map(([k,v])=>`<li><strong>${esc(k)} :</strong> ${esc(v)}</li>`).join("")}</ul>
+ ${m.alerts.length?`<h3>Signaux d'alerte (${m.alerts.length})</h3><div class="alerts"><ul>${m.alerts.map(it=>`<li>${esc(it.t)} <span class="ref">(${esc(it.step)}${it.ref?" · "+esc(refTxt(it.ref)):""})</span></li>`).join("")}</ul></div>`:""}
+ ${m.steps.map(s=>`<h3>${esc(s.label)}</h3>${s.items.length?`<ul>${sortIt(s.items).map(li).join("")}</ul>`:`<p class="help">Rien encore pour cette étape.</p>`}${s.note?`<p><em>Remarques : ${esc(s.note)}</em></p>`:""}`).join("")}
+ ${m.gaps.length?`<h3>Points restant à instruire (${m.gaps.length})</h3><ul>${m.gaps.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}
+ <h3>Textes mobilisés</h3><ul>${m.legal.map(r=>`<li>${r.u?`<a href="${esc(r.u)}">${esc(r.l)}</a>`:esc(r.l)}</li>`).join("")}</ul>
+ <p class="help">${esc(m.attention)}</p>`;
+}
+
+/* ================= Text exports ================= */
+function toMD(m){
+ const L=[`# ${m.title}`,``,`*${m.case} · produit le ${m.date} · ${m.answered}/${m.total} questions renseignées*`,``,`## ${m.synTitle}`,...m.syn.map(([k,v])=>`- **${k} :** ${v}`),``];
+ if(m.alerts.length)L.push(`## Signaux d'alerte`,...m.alerts.map(it=>`- ⚠ ${it.t} *(${it.step}${it.ref?" · "+refTxt(it.ref):""})*`),``);
+ m.steps.forEach(s=>{L.push(`## ${s.label}`,`*${s.guide}*`,``);sortIt(s.items).forEach(it=>L.push(`- **${KIND[it.k]}** · ${it.t}${it.ref?` *(${refTxt(it.ref)})*`:""}`));if(!s.items.length)L.push("- (rien de renseigné)");if(s.note)L.push(``,`> Remarques : ${s.note}`);L.push(``)});
+ if(m.gaps.length)L.push(`## Points restant à instruire`,...m.gaps.map(g=>`- [ ] ${g}`),``);
+ L.push(`## Textes mobilisés`,...m.legal.map(r=>r.u?`- [${r.l}](${r.u})`:`- ${r.l}`),``,`## Sources du cas`,...m.sources.map(s=>`- [${s.l}](${s.u})`),``,`> ${m.attention}`,``,`---`,`${m.sign}`);
+ return L.join("\n");
+}
+function toTXT(m){
+ const U=s=>s.toUpperCase(),L=[U(m.title),"=".repeat(Math.min(70,m.title.length)),`${m.case} - produit le ${m.date} - ${m.answered}/${m.total} questions renseignées`,"",U(m.synTitle),...m.syn.map(([k,v])=>`  - ${k} : ${v}`),""];
+ if(m.alerts.length)L.push("SIGNAUX D'ALERTE",...m.alerts.map(it=>`  ! ${it.t} (${it.step}${it.ref?" - "+refTxt(it.ref):""})`),"");
+ m.steps.forEach(s=>{L.push(U(s.label)+`  [${s.guide}]`);sortIt(s.items).forEach(it=>L.push(`  - [${KIND[it.k]}] ${it.t}${it.ref?` (${refTxt(it.ref)})`:""}`));if(!s.items.length)L.push("  - (rien de renseigné)");if(s.note)L.push(`  Remarques : ${s.note}`);L.push("")});
+ if(m.gaps.length)L.push("POINTS RESTANT À INSTRUIRE",...m.gaps.map(g=>`  [ ] ${g}`),"");
+ L.push("TEXTES MOBILISÉS",...m.legal.map(r=>`  - ${r.l}${r.u?" : "+r.u:""}`),"","SOURCES DU CAS",...m.sources.map(s=>`  - ${s.l} : ${s.u}`),"",m.attention,"",m.sign);
+ return L.join("\r\n");
+}
+function toHTML(m){
+ const li=it=>`<li><b>${KIND[it.k]}</b> · ${esc(it.t)}${it.ref?` <i>(${esc(refTxt(it.ref))})</i>`:""}</li>`;
+ return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(m.title)}</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#101418}h1{font-size:30px;line-height:1.1}h2{border-bottom:2px solid #ffd84a;padding-bottom:4px;margin-top:28px}.al{border-left:5px solid #b3261e;padding-left:12px}i{color:#4a5560}footer{margin-top:32px;border-top:1px solid #dde2e7;padding-top:12px;font-weight:600}</style></head><body>
+<h1>${esc(m.title)}</h1><p><i>${esc(m.case)} · produit le ${esc(m.date)} · ${m.answered}/${m.total} questions renseignées</i></p>
+<h2>${esc(m.synTitle)}</h2><ul>${m.syn.map(([k,v])=>`<li><b>${esc(k)} :</b> ${esc(v)}</li>`).join("")}</ul>
+${m.alerts.length?`<h2>Signaux d'alerte</h2><div class="al"><ul>${m.alerts.map(it=>`<li>${esc(it.t)} <i>(${esc(it.step)}${it.ref?" · "+esc(refTxt(it.ref)):""})</i></li>`).join("")}</ul></div>`:""}
+${m.steps.map(s=>`<h2>${esc(s.label)}</h2><p><i>${esc(s.guide)}</i></p><ul>${s.items.length?sortIt(s.items).map(li).join(""):"<li>(rien de renseigné)</li>"}</ul>${s.note?`<blockquote>Remarques : ${esc(s.note)}</blockquote>`:""}`).join("")}
+${m.gaps.length?`<h2>Points restant à instruire</h2><ul>${m.gaps.map(g=>`<li>☐ ${esc(g)}</li>`).join("")}</ul>`:""}
+<h2>Textes mobilisés</h2><ul>${m.legal.map(r=>`<li>${r.u?`<a href="${esc(r.u)}">${esc(r.l)}</a>`:esc(r.l)}</li>`).join("")}</ul>
+<h2>Sources du cas</h2><ul>${m.sources.map(s=>`<li><a href="${esc(s.u)}">${esc(s.l)}</a></li>`).join("")}</ul>
+<p><i>${esc(m.attention)}</i></p><footer>${esc(m.sign)}</footer></body></html>`;
+}
+function rows(m){
+ const R=[["Rubrique","Type","Élément","Référence","Lien"]];
+ m.syn.forEach(([k,v])=>R.push([m.synTitle,k,v,"",""]));
+ m.alerts.forEach(it=>R.push(["Signaux d'alerte","Alerte",it.t+" ("+it.step+")",refTxt(it.ref),it.ref?REFS[it.ref].u:""]));
+ m.steps.forEach(s=>{sortIt(s.items).forEach(it=>R.push([s.label,KIND[it.k],it.t,refTxt(it.ref),it.ref?REFS[it.ref].u:""]));if(s.note)R.push([s.label,"Remarques",s.note,"",""])});
+ m.gaps.forEach(g=>R.push(["À instruire","Point ouvert",g,"",""]));
+ m.legal.forEach(r=>R.push(["Textes mobilisés","Référence",r.l,"",r.u]));
+ R.push(["","","","",""],["Signature","",m.sign,"",""]);
+ const S=[["Étape","Question","Réponse"]];
+ CASE.steps.forEach(s=>s.q.forEach(q=>S.push([s.label,q.l,q.o.filter(o=>(A[q.id]||[]).includes(o.v)).map(o=>o.l).join(" ; ")])));
+ CASE.steps.forEach(s=>{if(N[s.id])S.push([s.label,"Remarques",N[s.id]])});
+ return [["Stratégie",R],["Saisie",S]];
+}
+
+/* ================= XLSX (minimal OOXML, stored zip) ================= */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
+function zip(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+ for(const [name,str] of files){
+  const nb=enc.encode(name),data=enc.encode(str),crc=CRC(data);
+  const h=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0)]);
+  parts.push(h,nb,data);
+  cd.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+  off+=h.length+nb.length+data.length;
+ }
+ const cdl=cd.reduce((n,b)=>n+b.length,0);
+ const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),...u16(0)]);
+ const all=[...parts,...cd,end],out=new Uint8Array(all.reduce((n,b)=>n+b.length,0));let p=0;for(const b of all){out.set(b,p);p+=b.length}return out;
+}
+function toXLSX(m){
+ const x=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+ const col=i=>String.fromCharCode(65+i);
+ const sheets=rows(m);
+ const sheetXML=(R,widths)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${R.map((r,ri)=>`<row r="${ri+1}">${r.map((c,ci)=>`<c r="${col(ci)}${ri+1}" t="inlineStr" s="${ri===0?1:2}"><is><t xml:space="preserve">${x(c)}</t></is></c>`).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${col(R[0].length-1)}${R.length}"/></worksheet>`;
+ const files=[
+  ["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+  ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map(([n],i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+  ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+  ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFD84A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+  ["xl/worksheets/sheet1.xml",sheetXML(sheets[0][1],[18,16,80,46,40])],
+  ["xl/worksheets/sheet2.xml",sheetXML(sheets[1][1],[12,50,80])]
+ ];
+ return zip(files);
+}
+
+/* ================= PDF (Helvetica, WinAnsi, no library) ================= */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const W1252={"€":128,"‚":130,"„":132,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"œ":156,"Œ":140,"Ÿ":159," ":160," ":32,"⚠":33,"☐":111,"≥":62,"≤":60};
+function wa(ch){const c=ch.charCodeAt(0);if(c<128)return c;if(W1252[ch])return W1252[ch];if(c>=160&&c<256)return c;const b=ch.normalize("NFD")[0];return b.charCodeAt(0)<128?b.charCodeAt(0):63}
+function cw(ch,bold){let c=wa(ch);if(c>=128){const b=ch.normalize("NFD")[0].charCodeAt(0);c=b<128?b:111}const w=c>=32&&c<127?HW[c-32]:556;return w*(bold?1.06:1)}
+function toPDF(m){
+ const PW=595,PH=842,ML=56,MR=56,MT=64,MB=64,maxW=PW-ML-MR;
+ const pages=[];let ops=[],y=PH-MT;
+ const newPage=()=>{if(ops.length)pages.push(ops);ops=[];y=PH-MT};
+ const enc=s=>[...s].map(ch=>{const c=wa(ch);const b=String.fromCharCode(c);return b==="("||b===")"||b==="\\"?"\\"+b:b}).join("");
+ const wrap=(t,sz,bold,w)=>{const words=t.split(/\s+/),lines=[];let line="";const wid=s=>[...s].reduce((n,c)=>n+cw(c,bold),0)*sz/1000;for(const wd of words){const tr=line?line+" "+wd:wd;if(wid(tr)>w&&line){lines.push(line);line=wd}else line=tr}if(line)lines.push(line);return lines};
+ const text=(t,{sz=10.5,bold=false,ind=0,gap=4,col="0.06 0.08 0.09",bullet=""}={})=>{
+  const lh=sz*1.32,lines=wrap(t,sz,bold,maxW-ind);
+  lines.forEach((l,i)=>{if(y-lh<MB)newPage();y-=lh;ops.push(`BT /${bold?"F2":"F1"} ${sz} Tf ${col} rg ${ML+ind} ${y.toFixed(1)} Td (${enc((i===0&&bullet?bullet:"")+l)}) Tj ET`)});
+  y-=gap;
+ };
+ const h2=t=>{if(y-60<MB)newPage();y-=10;ops.push(`1 0.847 0.29 rg ${ML} ${(y-4).toFixed(1)} ${maxW} 3 re f`);text(t,{sz:14,bold:true,gap:6})};
+ text(m.title,{sz:20,bold:true,gap:6});
+ text(`${m.case} · produit le ${m.date} · ${m.answered}/${m.total} questions renseignées`,{sz:10,col:"0.29 0.33 0.38",gap:8});
+ h2(m.synTitle);m.syn.forEach(([k,v])=>text(`${k} : ${v}`,{ind:12,bullet:"• "}));
+ if(m.alerts.length){h2("Signaux d'alerte");m.alerts.forEach(it=>text(`${it.t} (${it.step}${it.ref?" · "+refTxt(it.ref):""})`,{ind:12,bullet:"! ",col:"0.7 0.15 0.12"}))}
+ m.steps.forEach(s=>{h2(s.label);text(s.guide,{sz:9.5,col:"0.29 0.33 0.38"});if(!s.items.length)text("(rien de renseigné)",{ind:12});sortIt(s.items).forEach(it=>text(`[${KIND[it.k]}] ${it.t}${it.ref?" ("+refTxt(it.ref)+")":""}`,{ind:12,bullet:"• "}));if(s.note)text("Remarques : "+s.note,{ind:12,col:"0.29 0.33 0.38"})});
+ if(m.gaps.length){h2("Points restant à instruire");m.gaps.forEach(g=>text(g,{ind:12,bullet:"o  "}))}
+ h2("Textes mobilisés");m.legal.forEach(r=>text(r.l+(r.u?" : "+r.u:""),{ind:12,bullet:"• ",sz:9.5}));
+ h2("Sources du cas");m.sources.forEach(s=>text(s.l+" : "+s.u,{ind:12,bullet:"• ",sz:9.5}));
+ text(m.attention,{sz:10,col:"0.29 0.33 0.38"});y-=10;text(m.sign,{sz:10,bold:true});
+ newPage();
+ const n=pages.length,objs=[];
+ objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
+ objs[2]=`<< /Type /Pages /Kids [${pages.map((_,i)=>`${5+i*2} 0 R`).join(" ")}] /Count ${n} >>`;
+ objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+ objs[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+ pages.forEach((p,i)=>{
+  const foot=`BT /F1 8 Tf 0.45 0.5 0.55 rg ${ML} 32 Td (${enc(m.sign+"  ·  page "+(i+1)+"/"+n)}) Tj ET`;
+  const st=p.concat(foot).join("\n");
+  objs[5+i*2]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+i*2} 0 R >>`;
+  objs[6+i*2]=`<< /Length ${st.length} >>\nstream\n${st}\nendstream`;
+ });
+ let out="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";const xref=[];
+ for(let i=1;i<objs.length;i++){xref[i]=out.length;out+=`${i} 0 obj\n${objs[i]}\nendobj\n`}
+ const xs=out.length;
+ out+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`+xref.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length} /Root 1 0 R /Info << /Title (${enc(m.title)}) /Author (${enc("Jean-Luc Stanislas")}) >> >>\nstartxref\n${xs}\n%%EOF`;
+ const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b;
+}
+
+/* ================= Save ================= */
+let dl=null;
+try{if(window.claude&&claude.use)claude.use("downloads").then(n=>{dl=n}).catch(()=>{})}catch(e){}
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2600)}
+function fallback(name,text){
+ $("dlgT").textContent="Téléchargement indisponible dans cette vue";
+ $("dlgP").textContent=text!==null?`Copiez le contenu ci-dessous et collez-le dans un fichier « ${name} ». Pour télécharger directement les cinq formats, ouvrez la version autonome de l'outil (fichier HTML remis par le formateur).`:`Ce format n'est disponible que dans la version autonome de l'outil (fichier HTML remis par le formateur). Les formats Markdown, Texte et HTML peuvent être copiés ici.`;
+ $("dlgX").value=text||"";$("dlgX").hidden=text===null;$("dlgCopy").hidden=text===null;$("dlg").showModal();
+}
+$("dlgOk").onclick=()=>$("dlg").close();
+$("dlgCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("dlgX").value);toast("Contenu copié")}catch(e){$("dlgX").select();toast("Sélectionnez puis copiez (Ctrl+C ou Cmd+C)")}};
+async function save(name,data,mime,textForCopy){
+ if(dl){try{await dl.save({filename:name,data});toast("Fichier enregistré : "+name);return}catch(e){if(e&&e.code==="declined")return;}}
+ if(!framed){const url=URL.createObjectURL(new Blob([data],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Fichier téléchargé : "+name);return}
+ fallback(name,textForCopy);
+}
+function exportAs(f){
+ const m=build(),base=`Strategie_${CASE.id}_${new Date().toLocaleDateString("fr-FR").split("/").reverse().join("-")}`;
+ if(f==="md"){const t=toMD(m);save(base+".md",t,"text/markdown;charset=utf-8",t)}
+ if(f==="txt"){const t=toTXT(m);save(base+".txt","﻿"+t,"text/plain;charset=utf-8",t)}
+ if(f==="html"){const t=toHTML(m);save(base+".html",t,"text/html;charset=utf-8",t)}
+ if(f==="xlsx")save(base+".xlsx",toXLSX(m),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",null);
+ if(f==="pdf")save(base+".pdf",toPDF(m),"application/pdf",null);
+}
+
+/* ================= Demo / reset ================= */
+if(CASE.demo){$("demo").hidden=false;$("demo").textContent=CASE.demo.label;$("askH").textContent="Charger le repère : "+CASE.demo.label+" ?";$("askP").textContent=CASE.demo.help}
+$("demo").onclick=()=>$("ask").showModal();
+$("askNo").onclick=()=>$("ask").close();
+$("askYes").onclick=()=>{const d=CASE.demo;A={};Object.keys(d).forEach(k=>{if(k!=="notes"&&k!=="label"&&k!=="help")A[k]=[...d[k]]});N={...d.notes};$("ask").close();persist();renderForm();renderOut();toast("Repère chargé")};
+$("reset").onclick=()=>{A={};N={};persist();renderForm();renderOut();toast("Grille effacée")};
+
+renderTabs();renderForm();renderOut();
+window.__test={build,toMD,toTXT,toHTML,toXLSX,toPDF,setA:(a,n)=>{A=a;N=n||{};}};
+}
+</script>
+</body>
+</html>
