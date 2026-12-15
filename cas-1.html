@@ -37,7 +37,7 @@ fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
 legend{font-weight:700;padding:0;font-size:16px}
 .help{color:var(--mute);font-size:14px;margin:2px 0 8px}
 label.o{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
-label.o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#101418}
+label.o input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#2f6fdb}
 textarea{width:100%;min-height:90px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .guide{font-size:14px;color:var(--mute)}
 .nav2{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
@@ -121,6 +121,7 @@ const REFS={
 const CASE={
  id:"cas1",
  kinds:{ob:"Obligation",ac:"Action",pi:"Pièce à demander",in:"Indicateur",al:"Alerte"},
+ empty:"Commencez par l'étape « Évaluer » : chaque case cochée ajoute ici les obligations, actions, pièces à demander et indicateurs correspondants.",
  groupBy:"step",
  docTitle:"Stratégie de déploiement · Un agent d'IA générative documentaire au CHU de Montpellier",
  synTitle:"Positionnement de l'outil",
@@ -337,10 +338,10 @@ function renderOut(){
  const li=it=>`<li><span class="tag t-${it.k}">${KIND[it.k]}</span>${esc(it.t)}${it.ref?` <span class="ref">(${esc(refTxt(it.ref))})</span>`:""}</li>`;
  $("out").innerHTML=`<h2>Votre stratégie</h2><p class="help">${m.answered} questions renseignées sur ${m.total} · mise à jour à chaque réponse</p>
  <div class="meter">${Array.from({length:m.total},(_,i)=>`<span class="${i<m.answered?"on":""}"></span>`).join("")}</div>
- ${m.answered===0?`<p>Commencez par l'étape « Évaluer » : chaque case cochée ajoute ici les obligations, actions, pièces à demander et indicateurs correspondants.</p>`:""}
+ ${m.answered===0?`<p>${esc(CASE.empty)}</p>`:""}
  <h3>${esc(m.synTitle)}</h3><ul>${m.syn.map(([k,v])=>`<li><strong>${esc(k)} :</strong> ${esc(v)}</li>`).join("")}</ul>
  ${m.alerts.length?`<h3>Signaux d'alerte (${m.alerts.length})</h3><div class="alerts"><ul>${m.alerts.map(it=>`<li>${esc(it.t)} <span class="ref">(${esc(it.step)}${it.ref?" · "+esc(refTxt(it.ref)):""})</span></li>`).join("")}</ul></div>`:""}
- ${m.steps.map(s=>`<h3>${esc(s.label)}</h3>${s.items.length?`<ul>${sortIt(s.items).map(li).join("")}</ul>`:`<p class="help">Rien encore pour cette étape.</p>`}${s.note?`<p><em>Remarques : ${esc(s.note)}</em></p>`:""}`).join("")}
+ ${m.steps.map(s=>`<h3>${esc(s.label)}</h3>${s.items.length?`<ul>${sortIt(s.items).map(li).join("")}</ul>`:`<p class="help">Rien encore dans cette rubrique.</p>`}${s.note?`<p><em>Remarques : ${esc(s.note)}</em></p>`:""}`).join("")}
  ${m.gaps.length?`<h3>Points restant à instruire (${m.gaps.length})</h3><ul>${m.gaps.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}
  <h3>Textes mobilisés</h3><ul>${m.legal.map(r=>`<li>${r.u?`<a href="${esc(r.u)}">${esc(r.l)}</a>`:esc(r.l)}</li>`).join("")}</ul>
  <p class="help">${esc(m.attention)}</p>`;
